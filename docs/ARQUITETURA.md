@@ -4,7 +4,7 @@ Custo zero de hospedagem. Quatro peças: a página, o banco, o robô e uma plani
 
 ## 1. Página (GitHub Pages)
 
-- Endereço: `https://vitorffonseca.github.io/vf-dados-cotacoes/`
+- Endereço: `https://vitorffonseca.github.io/vf-investimentos/`
 - Arquivos: `index.html` (casca), `estilo.css`, `app.js`, `boot.js`. Sem etapa de build: o que está no repositório é o que roda.
 - Bibliotecas por CDN: Chart.js 4.4.1, SheetJS (xlsx) 0.18.5, pdf.js 3.11.174, Firebase compat 10.12.2.
 - Abas: Visão geral, Posições, Fundamentos, Histórico, Encerradas, Extrato, Fechamento.

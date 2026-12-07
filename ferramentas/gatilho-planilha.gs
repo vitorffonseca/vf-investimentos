@@ -8,7 +8,7 @@ function rodarRobo() {
   if (!((hora >= 11 && hora <= 18) || hora === 20)) return;   // das 11h às 18h e uma rodada às 20h
   var token = PropertiesService.getScriptProperties().getProperty('GH_TOKEN');
   if (!token) throw new Error('Falta a propriedade GH_TOKEN');
-  var r = UrlFetchApp.fetch('https://api.github.com/repos/vitorffonseca/vf-dados-cotacoes/actions/workflows/atualizar.yml/dispatches', {
+  var r = UrlFetchApp.fetch('https://api.github.com/repos/vitorffonseca/vf-investimentos/actions/workflows/atualizar.yml/dispatches', {
     method: 'post',
     contentType: 'application/json',
     headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' },

@@ -1,6 +1,6 @@
 const CFG={apiKey:"AIzaSyBxYJeJLzBOZfHoOLOLR6IbWTaQjgcVsAs",authDomain:"vf-controle-de-investimentos.firebaseapp.com",projectId:"vf-controle-de-investimentos",storageBucket:"vf-controle-de-investimentos.firebasestorage.app",messagingSenderId:"377789563680",appId:"1:377789563680:web:6920c17ed8055b05454d45"};
-const COT_API='https://api.github.com/repos/vitorffonseca/vf-dados-cotacoes/contents/dados/cotacoes.json';
-const COT_URL='https://raw.githubusercontent.com/vitorffonseca/vf-dados-cotacoes/main/dados/cotacoes.json';
+const COT_API='https://api.github.com/repos/vitorffonseca/vf-investimentos/contents/dados/cotacoes.json';
+const COT_URL='https://raw.githubusercontent.com/vitorffonseca/vf-investimentos/main/dados/cotacoes.json';
 firebase.initializeApp(CFG);const AUTH=firebase.auth(),FS=firebase.firestore();
 const G=document.getElementById('gate'),h=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function gate(html){G.style.display='flex';G.innerHTML='<div class="box"><h1>VF Investimentos</h1>'+html+'</div>'}
@@ -19,7 +19,7 @@ function carga(u){gate('<p>Banco vazio. Envie o arquivo <b>carga.json</b> para f
    M.textContent='Gravando no banco…';await jset('dados/pb',c.pb);await jset('dados/demo',c.demo);await jset('dados/mov',c.mov);if(c.estado)await jset('estado/carteira',c.estado);await jset('dados/base',c.base);
    M.textContent='Pronto. Abrindo…';location.reload()}catch(x){M.textContent='Não deu certo: '+(x&&x.message||x)}}}
 function robo(C,u){const d=document.createElement('div');d.id='robo';const n=document.getElementById('notes');n.parentNode.insertBefore(d,n);
- let t='Cotações: sem dados do robô.';const VER='03/12 17:10';
+ let t='Cotações: sem dados do robô.';const VER='07/12 14:10';
  if(C){const a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,nb=Object.keys(C.b3||{}).length,ne=Object.keys(C.ext||{}).length,ne2=(C.erros||[]).length,na=(C.alertas||[]).length;
   t='Cotações do robô: '+a.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+nb+' da B3 · '+ne+' do exterior'+(ne2?' · '+ne2+' erro(s)':'')+(na?' · '+na+' alerta(s)':'')+(hrs>96?' · parado há mais de 4 dias':'')}
  if(C){const hm=x=>x.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,er=(C.erros||[]).length,na=(C.alertas||[]).length;
