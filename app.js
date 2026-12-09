@@ -555,8 +555,8 @@ BM.ibov={nome:'Ibovespa',dash:[8,3],c:'--c-acoes',r:idxR('ibovM')};BM.ifix={nome
 (C=>{if(!C)return;const cur=(C.dia||'9999').slice(0,7);Object.entries(C.cdi||{}).forEach(([m,v])=>{if(m<cur)CDI_M[m]=v});Object.entries(C.ipca||{}).forEach(([m,v])=>{IPCA_M[m]=v})})(window.COT);
 const lineChips=(id,sel,pre='',lbl=true)=>`<div class="fbar">${pre}${lbl?'<span class="sub">Linhas de acumulado</span>':''}<div class="chips" id="${id}">${[['rTot','Carteira'],...CL.map(s=>[s[3],s[1]])].map(o=>`<button aria-pressed="${sel.includes(o[0])}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div></div>`;
 // melhores e piores ativos no período: ganho ÷ (valor no início + compras no período)
-// faixa de cardzinhos no topo: ganho e rentabilidade de cada classe. Em "Hoje" vale só o mês aberto contra o último fechamento; nos demais casos, o período escolhido.
-function faixaCls(S,end){const AR=HH(),Sx=end.hoje?[end]:S;
+// faixa de cardzinhos no topo: ganho e rentabilidade de cada classe no período escolhido no filtro ("Mês" em Hoje = último fechamento até agora).
+function faixaCls(S,end){const AR=HH(),Sx=S;
  const c=CL.map(s=>{const id=s[0],fk=FKEY[id];let g=0;Sx.forEach(h=>{const i=AR.indexOf(h);if(i<1)return;const p=AR[i-1];g+=(h[id]||0)-(p[id]||0)-(h[fk]||0)});const v=last(cumSer(Sx,s[3]).filter(x=>x!=null));return{nm:s[1],cor:s[2],g,r:v==null?null:v/100,val:end[id]||0}}).filter(x=>x.val>0||Math.abs(x.g)>=1);
  if(!c.length)return'';
  return `<div class="cstrip">${c.map(x=>`<div class="cc" style="border-top-color:var(${x.cor})" title="${esc(x.nm)}: ganho do período, sem aportes e resgates"><div class="cn"><i style="background:var(${x.cor})"></i>${esc(x.nm)}</div><div class="cv"><b class="num ${sg(x.r)}">${x.r==null?'–':(x.r>0?'+':'')+pct(x.r)}</b><span class="num ${sg(x.g)}">${brl(x.g,0)}</span></div></div>`).join('')}</div>`}
@@ -569,7 +569,7 @@ function ranking(ix){ix=ix.filter(i=>i>0);if(!ix.length)return'';const a=ix[0]-1
 const AS=[['apAc','Ações','--c-acoes'],['apExt','Exterior','--c-ext'],['apFii','FIIs','--c-fiis'],['apRf','Renda fixa','--c-rf'],['apCx','Caixa','--c-caixa'],['apAlt','Alternativos','--c-alt'],['apCorr','Saldo corretoras','--c-corr']];
 let apHide=store.get('apHide',[]),pvC=store.get('pvC','fiis'),rkL=store.get('rkL',['rTot']),hrL=store.get('hrL',['rTot']),hrB=store.get('hrB',[]);
 function tir(){if(D.tir!=null)return D.tir;const cf=H.map((h,i)=>i?-(h.aporte||0):-h.pat);cf[cf.length-1]+=H[H.length-1].pat;const npv=r=>cf.reduce((s,c,i)=>s+c/Math.pow(1+r,i),0);let lo=-.05,hi=.1;for(let k=0;k<80;k++){const mid=(lo+hi)/2;npv(mid)>0?lo=mid:hi=mid}return Math.pow(1+lo,12)-1}
-const WINS=[['6','6M'],['12','12M'],['24','24M'],['36','36M'],['ytd','Ano'],['all','Tudo']];
+const WINS=[['1','Mês'],['6','6M'],['12','12M'],['24','24M'],['36','36M'],['ytd','Ano'],['all','Tudo']];
 const subNm=(k,cid)=>({'Pós-fixado (CDI)':'CDI','Inflação (IPCA+)':'IPCA','Prefixado':'PRE'})[k]||(cid==='fiis'?String(k).replace(/^[A-Z]{1,2}\d?\s+(?=\S)/,'').replace(/^(FI-Infra|Fi-Agro) Papel$/i,'$1'):k);
 let win=(w=>w==='3'?'12':w)(store.get('win2','12')),cDe=store.get('cDe',H[0].m),cAte=store.get('cAte',H[H.length-1].m),patMode=store.get('patMode','brl'),rk=store.get('rk','rTot'),mode=store.get('mode','of'),selC=store.get('selC','rf'),alMode=store.get('alMode','cls'),apG=store.get('apG','m');
 const HH=()=>mode==='hoje'&&!D.semHoje?[...H,NOW]:H;
