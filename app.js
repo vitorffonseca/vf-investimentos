@@ -555,6 +555,11 @@ BM.ibov={nome:'Ibovespa',dash:[8,3],c:'--c-acoes',r:idxR('ibovM')};BM.ifix={nome
 (C=>{if(!C)return;const cur=(C.dia||'9999').slice(0,7);Object.entries(C.cdi||{}).forEach(([m,v])=>{if(m<cur)CDI_M[m]=v});Object.entries(C.ipca||{}).forEach(([m,v])=>{IPCA_M[m]=v})})(window.COT);
 const lineChips=(id,sel,pre='',lbl=true)=>`<div class="fbar">${pre}${lbl?'<span class="sub">Linhas de acumulado</span>':''}<div class="chips" id="${id}">${[['rTot','Carteira'],...CL.map(s=>[s[3],s[1]])].map(o=>`<button aria-pressed="${sel.includes(o[0])}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div></div>`;
 // melhores e piores ativos no período: ganho ÷ (valor no início + compras no período)
+// faixa de cardzinhos no topo: ganho e rentabilidade de cada classe. Em "Hoje" vale só o mês aberto contra o último fechamento; nos demais casos, o período escolhido.
+function faixaCls(S,end){const AR=HH(),Sx=end.hoje?[end]:S;
+ const c=CL.map(s=>{const id=s[0],fk=FKEY[id];let g=0;Sx.forEach(h=>{const i=AR.indexOf(h);if(i<1)return;const p=AR[i-1];g+=(h[id]||0)-(p[id]||0)-(h[fk]||0)});const v=last(cumSer(Sx,s[3]).filter(x=>x!=null));return{nm:s[1],cor:s[2],g,r:v==null?null:v/100,val:end[id]||0}}).filter(x=>x.val>0||Math.abs(x.g)>=1);
+ if(!c.length)return'';
+ return `<div class="cstrip">${c.map(x=>`<div class="cc" style="border-top-color:var(${x.cor})" title="${esc(x.nm)}: ganho do período, sem aportes e resgates"><div class="cn"><i style="background:var(${x.cor})"></i>${esc(x.nm)}</div><div class="cv"><b class="num ${sg(x.r)}">${x.r==null?'–':(x.r>0?'+':'')+pct(x.r)}</b><span class="num ${sg(x.g)}">${brl(x.g,0)}</span></div></div>`).join('')}</div>`}
 function ranking(ix){ix=ix.filter(i=>i>0);if(!ix.length)return'';const a=ix[0]-1;
  const R=D.ast.map(x=>{const at=i=>{const k=i-x.i0;return k>=0&&k<x.v.length?[x.v[k],x.f[k],x.b[k]]:[0,0,0]},v0=at(a)[0];let g=0,base=v0,prev=v0;ix.forEach(i=>{const q=at(i);g+=q[0]-prev-q[1];base+=q[2];prev=q[0]});return{t:x.t,c:x.c,g,r:base>200?g/base:null}}).filter(x=>x.r!=null&&Math.abs(x.g)>=1).sort((p,q)=>q.r-p.r);
  const li=x=>{const s=SER.find(s=>s[0]===x.c)||SER[0];return `<div class="rkr"><i class="dot" style="background:var(${s[2]})"></i><span>${esc(x.t)}</span><b class="num ${sg(x.r)}">${pct(x.r)}</b><span class="num ${sg(x.g)}">${brl(x.g,0)}</span></div>`},n=Math.min(10,Math.ceil(R.length/2));
@@ -629,7 +634,7 @@ function visao(){
  ${kpiStrip(E)}
  ${fbar()}${mode==='hoje'&&!D.semHoje?'<div class="sub">Hoje: preços atuais. Renda fixa e caixa pelo fechamento de '+mes(H[H.length-1].m)+'.'+'</div>':''}
  ${S.length?`
- <div class="panel"><div class="ph"><div><h2>Evolução do patrimônio</h2><div class="sub">Fechamento mensal por classe · aportes no período <b>${brl(ap,0)}</b></div></div>${seg('patMode',[['brl','R$'],['pct','% da carteira']],patMode)}</div><div class="chart"><canvas id="cPat"></canvas></div></div>
+ ${faixaCls(S,end)}
  <div class="grid2">
   <div class="panel"><div class="ph"><div><h2>Rentabilidade mensal</h2><div class="sub">Acumulado no período: ${rkL.map(key=>{const v=last(cumSer(S,key).filter(x=>x!=null));return serNm(key)+' <b class="'+sg(v)+'">'+pct(v==null?null:v/100)+'</b>'}).join(' · ')}</div></div></div>${lineChips('rkL',rkL,'',false)}<div class="chart"><canvas id="cRent"></canvas></div>${rkL.includes('rCx')?'<div class="sub">Mês negativo no caixa com resgate não é perda de rendimento. O saldo informado é bruto e o resgate entra pelo valor líquido, então o imposto de renda retido aparece como queda. É imposto que estava diferido, cobrado na saída. Nesses meses o percentual é calculado sobre o saldo inicial do caixa.</div>':''}</div>
   <div class="panel"><div class="ph"><h2>Alocação ${quando}</h2>${seg('alMode',[['cls','Classes'],['sub','Com subclasses']],alMode)}</div><div class="duo">
@@ -638,6 +643,7 @@ function visao(){
   </div><div class="sub">Risco ${quando}: ${bands.map((b,i)=>`<i class="dot r${i+1}"></i> ${RN[i+1]} <b>${pct(b)}</b>`).join(' · ')}.</div></div>
  </div>
  ${ranking(ix)}
+ <div class="panel"><div class="ph"><div><h2>Evolução do patrimônio</h2><div class="sub">Fechamento mensal por classe · aportes no período <b>${brl(ap,0)}</b></div></div>${seg('patMode',[['brl','R$'],['pct','% da carteira']],patMode)}</div><div class="chart"><canvas id="cPat"></canvas></div></div>
  ${anual()}
  <div class="panel"><div class="ph"><div><h2>Aportes e movimentos entre classes</h2><div class="sub">Com todas as classes ligadas, o valor acima de cada barra é o total aportado (dinheiro novo) no período. Com só algumas ligadas, passa a ser o saldo delas: o que entrou menos o que saiu. As cores mostram para onde o dinheiro foi ou de onde saiu. Todo o histórico, sem o filtro de período. Arraste para o lado para ver os mais antigos. Clique numa classe para ligar ou desligar. Valores negativos são saídas da classe.</div></div>${seg('apG',[['m','Mês'],['q','Trimestre'],['s','Semestre'],['y','Ano']],apG)}</div><div class="chips2" id="apLg">${AS.map(s=>`<button class="lgb" data-a="${s[0]}" aria-pressed="${!apHide.includes(s[0])}" style="${apHide.includes(s[0])?'opacity:.45':''}"><i class="dot" style="background:var(${s[2]})"></i>${s[1]}</button>`).join('')}</div><div class="apw" id="apw"><div class="chart s" style="width:${apW}%"><canvas id="cAp"></canvas></div></div></div>
  <div class="panel"><div class="ph"><div><h2>Risco da carteira no tempo</h2><div class="sub">Barras: % do patrimônio em cada faixa de risco. Linha: nota média ponderada pelo valor. Onde o ativo não tinha nota no mês, vale a nota mais antiga que ele teve depois.</div></div></div><div class="chart s"><canvas id="cRisk"></canvas></div></div>`

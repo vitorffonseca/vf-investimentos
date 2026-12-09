@@ -82,6 +82,8 @@ Decisões que o Vitor já tomou. Não mudar sem perguntar.
 - Depois de lançamento manual não recarregar sozinho: aparece o botão amarelo "Atualizar agora".
 - Avisos curtos. Detalhe vai no texto que aparece ao passar o mouse.
 - Abrir e fechar grupos não pode mudar a posição da rolagem.
+- Visão geral, ordem dos blocos: faixa de classes, Rentabilidade mensal e Alocação lado a lado, caixinha fechada de maiores e menores rentabilidades, Evolução do patrimônio, e o resto.
+- Faixa de classes (um cardzinho por classe com valor maior que zero, sem texto de legenda): mostra o **ganho** em R$ (variação de valor menos aportes e resgates da classe) e a rentabilidade em %. Em "Hoje" vale só o mês aberto contra o último fechamento. Nos outros casos vale o período escolhido no filtro, com o mesmo cálculo da Rentabilidade mensal.
 
 ## Como ler o release de cada empresa
 
