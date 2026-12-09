@@ -595,6 +595,8 @@ function anual(){
 
 // ---------- views ----------
 const charts=[];
+// valor da nota de risco escrito em cima de cada ponto da linha
+const rkLbl={id:'rkLbl',afterDatasetsDraw(ch){const m=ch.getDatasetMeta(0);if(!m||!ch.isDatasetVisible(0))return;const c=ch.ctx;c.save();c.font='600 11px '+(getComputedStyle(document.body).fontFamily||'sans-serif');c.textAlign='center';c.textBaseline='middle';m.data.forEach((p,i)=>{const v=ch.data.datasets[0].data[i];if(v==null||p.skip)return;const t=num(v,2),w=c.measureText(t).width+8,x=p.x,y=p.y-14;c.globalAlpha=.9;c.fillStyle=css('--surface');c.beginPath();if(c.roundRect)c.roundRect(x-w/2,y-8,w,16,4);else c.rect(x-w/2,y-8,w,16);c.fill();c.globalAlpha=1;c.fillStyle=css('--fg');c.fillText(t,x,y+.5)});c.restore()}};
 function mk(id,cfg){if(!window.Chart)return;charts.push(new Chart($('#'+id),cfg))}
 function baseOpts(fmtY,stacked){const g=css('--line'),m=css('--muted');return{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:m,boxWidth:10,boxHeight:10,font:{family:'Inter',size:11}}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmtY(c.parsed.y)}}},scales:{x:{stacked,grid:{display:false},ticks:{color:m,font:{size:11},maxRotation:0,autoSkipPadding:12}},y:{stacked,grid:{color:g},border:{display:false},ticks:{color:m,font:{size:11},callback:v=>fmtY(v,1)}}}}}
 const mOpts=sel=>H.map(h=>`<option value="${h.m}" ${h.m===sel?'selected':''}>${mes(h.m)}</option>`).join('');
@@ -680,7 +682,7 @@ function visao(){
  $('#apw').scrollLeft=1e6;{const ch=charts[charts.length-1],w=$('#apw');if(ch&&w)w.onscroll=()=>{try{ch.draw()}catch(e){}}}
  const oK=baseOpts(p1,true);oK.scales.y.max=100;oK.scales.y1={position:'right',suggestedMin:1.8,suggestedMax:3,grid:{display:false},border:{display:false},ticks:{color:css('--muted'),font:{size:11},callback:v=>num(v,1)}};
  oK.plugins.tooltip.callbacks.label=c=>c.dataset.label+': '+(c.dataset.yAxisID==='y1'?num(c.parsed.y,2):p1(c.parsed.y));
- mk('cRisk',{data:{labels:L,datasets:[{type:'line',label:'Nota de risco',yAxisID:'y1',data:S.map(h=>h.rk),borderColor:css('--fg'),backgroundColor:css('--fg'),borderWidth:2.5,pointRadius:2,tension:.25},...[1,2,3,4].map(i=>({type:'bar',label:RN[i],yAxisID:'y',data:S.map(h=>h.rb?h.rb[i-1]*100:null),backgroundColor:css('--k'+i)+'cc'}))]},options:oK});
+ mk('cRisk',{data:{labels:L,datasets:[{type:'line',label:'Nota de risco',yAxisID:'y1',data:S.map(h=>h.rk),borderColor:css('--fg'),backgroundColor:css('--fg'),borderWidth:2.5,pointRadius:2,tension:.25},...[1,2,3,4].map(i=>({type:'bar',label:RN[i],yAxisID:'y',data:S.map(h=>h.rb?h.rb[i-1]*100:null),backgroundColor:css('--k'+i)+'cc'}))]},options:oK,plugins:[rkLbl]});
 }
 
 const F={txt:v=>v||'–',n:v=>num(v,v!=null&&Math.abs(v)<10&&v%1?3:2),n0:v=>v==null?'–':num(v,0),brl:v=>brl(v),brls:v=>`<span class="${sg(v)}">${brl(v)}</span>`,pct:v=>pct(v),pcts:v=>`<span class="${sg(v)}">${pct(v)}</span>`,risk:(v,r,g)=>riskCell(v,r,g),ns:v=>`<span class="${sg(v)}">${num(v)}</span>`,pvp:v=>v==null?'–':div2(v-1,num(v,2),.25,.5),dsc:v=>v==null?'–':div2(v,pct(v),.4,.2),date:dt,liq:v=>`<span class="pill r${Math.min(v,4)}" title="1: até 30 dias · 2: até 1 ano · 3: até 3 anos · 4: até 6 anos · 5: acima">${v}</span>`};
