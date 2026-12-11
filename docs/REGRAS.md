@@ -85,6 +85,7 @@ Decisões que o Vitor já tomou. Não mudar sem perguntar.
 - Visão geral, ordem dos blocos: faixa de classes, Rentabilidade mensal e Alocação lado a lado, caixinha fechada de maiores e menores rentabilidades, Evolução do patrimônio, e o resto.
 - Faixa de classes (um cardzinho por classe com valor maior que zero, sem texto de legenda): mostra o **ganho** em R$ (variação de valor menos aportes e resgates da classe) e a rentabilidade em %. Vale sempre o período escolhido no filtro, com o mesmo cálculo da Rentabilidade mensal. O período **Mês** (antes do 6M) é só o último mês: com "Hoje" ligado vai do último fechamento até agora, e sem "Hoje" é o último mês fechado.
 - Evolução do patrimônio: acima de cada mês aparece o patrimônio investido (sem o saldo nas corretoras), em milhares e sem casas decimais. Se faltar espaço, a página mostra um rótulo sim e outro não, sempre incluindo o último.
+- Evolução do patrimônio começa no fechamento do mês anterior ao período (em Ano 2026, o primeiro ponto é dez/25). Assim o primeiro rótulo bate com o patrimônio inicial do Resumo por ano. Vale para todos os períodos, menos Tudo, que já começa no primeiro mês do histórico.
 - Gráfico de risco no tempo: o valor da nota média aparece escrito em cima de cada ponto da linha, com duas casas decimais.
 - Tabelas da aba Posições: a ordenação acumula (o último clique manda e os anteriores desempatam). A tabela de renda fixa abre ordenada por objetivo (Tesouro primeiro) e, dentro dele, por vencimento do mais próximo ao mais longo. As outras abrem por valor, do maior para o menor.
 
