@@ -687,6 +687,8 @@ function visao(){
 
 const F={txt:v=>v||'–',n:v=>num(v,v!=null&&Math.abs(v)<10&&v%1?3:2),n0:v=>v==null?'–':num(v,0),brl:v=>brl(v),brls:v=>`<span class="${sg(v)}">${brl(v)}</span>`,pct:v=>pct(v),pcts:v=>`<span class="${sg(v)}">${pct(v)}</span>`,risk:(v,r,g)=>riskCell(v,r,g),ns:v=>`<span class="${sg(v)}">${num(v)}</span>`,pvp:v=>v==null?'–':div2(v-1,num(v,2),.25,.5),dsc:v=>v==null?'–':div2(v,pct(v),.4,.2),date:dt,liq:v=>`<span class="pill r${Math.min(v,4)}" title="1: até 30 dias · 2: até 1 ano · 3: até 3 anos · 4: até 6 anos · 5: acima">${v}</span>`};
 const sortS={},colW={};
+// ordem de abertura: renda fixa começa por objetivo (Tesouro primeiro) e, dentro dele, vencimento do mais próximo ao mais longo
+const sortBase=id=>id==='rf'?[{k:'obj',d:1},{k:'venc',d:1}]:null;
 const div2=(v,txt,ns,ps)=>{const a=v<0?Math.min(1,-v/ns):Math.min(1,v/ps);return `<span class="heat" style="min-width:0;background:color-mix(in srgb,var(${v<0?'--neg':'--pos'}) ${Math.round(a*62)}%,transparent)">${txt}</span>`};
 const RL=['Mercado','Crédito','Liquidez','Operação'];
 const PAL=['#3567d6','#0e9c8b','#d98a1f','#8559d4','#c9517a','#5b8c2a','#b0543a','#4aa3c7','#7a8296','#a3862b','#2f7f5f','#9a4f9a'];
@@ -781,7 +783,7 @@ function fundamentos(){const FD=ST.fund||{},pos={};D.acoes.forEach(r=>pos[r.t]=r
 
 function table(g){
  const mu=g.id==='ac'&&acMode==='mul',GC=mu?C_MU:g.cols,hid=store.get('cols_'+g.id+(mu?'_mul':''),null)||GC.filter(c=>!c[3]).map(c=>c[0]);
- const cols=GC.filter(c=>!hid.includes(c[0])),S=sortS[g.id]&&sortS[g.id].length?sortS[g.id]:[{k:'valor',d:-1}],sm=segMap(g);
+ const cols=GC.filter(c=>!hid.includes(c[0])),S=sortS[g.id]&&sortS[g.id].length?sortS[g.id]:sortBase(g.id)||[{k:'valor',d:-1}],sm=segMap(g);
  const fn=dimFn(g),flt=fn&&segF[g.id];let rows=g.rows.filter(r=>!flt||fn(r)===flt);// ordem em camadas: a coluna clicada por último manda, as clicadas antes desempatam
  rows.sort((a,b)=>{for(const z of S){const x=a[z.k],y=b[z.k];if(x==null&&y==null)continue;const c=(x==null?1:y==null?-1:typeof x==='string'?x.localeCompare(y):x-y)*z.d;if(c)return c}return 0});
  const wav=k=>{const a=rows.filter(r=>r[k]!=null);return a.length?sum(a,r=>r.valor*r[k])/sum(a,r=>r.valor):null};
@@ -816,7 +818,7 @@ function posicoes(menuOf){
   const te=e.target.closest('td[data-teto]');if(te)return tetoEd(te.dataset.teto);const rk=e.target.closest('td[data-risco]');if(rk)return riscoEd(rk.dataset.risco);const b=e.target.closest('[data-menu]');
   document.querySelectorAll('.menu').forEach(x=>{if(!(b&&x===b.nextElementSibling)&&!x.contains(e.target))x.hidden=true});
   if(b){b.nextElementSibling.hidden=!b.nextElementSibling.hidden;return}
-  const th=e.target.closest('th');if(th){const g=th.closest('.grp').dataset.g,k=th.dataset.k,h=sortS[g]||[];sortS[g]=h[0]&&h[0].k===k?[{k,d:-h[0].d},...h.slice(1)]:[{k,d:-1},...h.filter(z=>z.k!==k)].slice(0,4);keep()}};
+  const th=e.target.closest('th');if(th){const g=th.closest('.grp').dataset.g,k=th.dataset.k,h=sortS[g]||sortBase(g)||[];sortS[g]=h[0]&&h[0].k===k?[{k,d:-h[0].d},...h.slice(1)]:[{k,d:-1},...h.filter(z=>z.k!==k)].slice(0,4);keep()}};
  app.onchange=e=>{const c=e.target.dataset.col;if(!c)return;const gid=e.target.closest('.grp').dataset.g;store.set('cols_'+gid+(gid==='ac'&&acMode==='mul'?'_mul':''),[...e.target.closest('.menu').querySelectorAll('input:not(:checked)')].map(i=>i.dataset.col));keep(gid)};
  document.querySelectorAll('details.cls').forEach(d=>d.ontoggle=()=>store.set('open',[...document.querySelectorAll('details.cls[open]')].map(x=>x.dataset.c)));
  if(menuOf){const m=$(`.grp[data-g="${menuOf}"] .menu`);if(m)m.hidden=false}
